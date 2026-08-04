@@ -1,0 +1,21 @@
+order_id,order_date,region,product,quantity,unit_price
+1001,2024-01-05,North,Widget A,10,19.99
+1002,2024-01-05,South,Widget B,5,29.99
+1003,01/06/2024,North,Widget A,,19.99
+1004,2024-01-06,East,Widget C,8,
+1005,2024-01-07,West,Widget B,12,29.99
+1006,2024-01-07,South,Widget A,7,19.99
+1007,01/08/2024,North,Widget C,3,49.99
+1008,2024-01-08,East,Widget A,15,19.99
+1009,2024-01-09,West,Widget B,6,29.99
+1009,2024-01-09,West,Widget B,6,29.99
+1010,2024-01-09,South,Widget C,9,49.99
+1011,01/10/2024,North,Widget B,4,29.99
+1012,2024-01-10,East,Widget A,11,19.99
+1013,2024-01-11,West,Widget C,,49.99
+1014,2024-01-11,South,Widget A,20,19.99
+1015,2024-01-12,North,Widget B,2,29.99
+1016,01/12/2024,East,Widget C,14,49.99
+1017,2024-01-13,West,Widget A,9,19.99
+1018,2024-01-13,South,Widget B,13,29.99
+1019,2024-01-14,North,Widget A,6,19.99

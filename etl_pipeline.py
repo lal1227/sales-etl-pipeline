@@ -1,10 +1,4 @@
-"""
-Sales ETL Pipeline
--------------------
-A small ETL (Extract, Transform, Load) pipeline that reads raw sales data,
-cleans and enriches it with pandas and numpy, and loads the result into a
-clean CSV file and a local SQLite database.
-"""
+"""ETL pipeline for the sales data. Cleans it up and dumps to CSV + sqlite."""
 
 import os
 import sqlite3
@@ -20,21 +14,19 @@ HIGH_VALUE_THRESHOLD = 300.0
 
 
 def extract(path):
-    """Read the raw sales CSV file into a DataFrame."""
-    print(f"Extracting raw data from {path}")
+    print(f"reading {path}")
     df = pd.read_csv(path)
-    print(f"Loaded {len(df)} raw rows")
+    print(f"got {len(df)} rows")
     return df
 
 
 def transform(df):
-    """Clean, standardize, and enrich the raw sales data."""
-    print("Transforming data...")
+    print("cleaning data...")
 
     df = df.drop_duplicates()
-
     df["order_date"] = pd.to_datetime(df["order_date"], format="mixed")
 
+    # fill missing qty/price with median, good enough for this dataset
     df["quantity"] = df["quantity"].fillna(df["quantity"].median())
     df["unit_price"] = df["unit_price"].fillna(df["unit_price"].median())
 
@@ -42,30 +34,27 @@ def transform(df):
     df["unit_price"] = df["unit_price"].astype(float)
 
     df["total_amount"] = (df["quantity"] * df["unit_price"]).round(2)
-
     df["is_high_value"] = np.where(df["total_amount"] >= HIGH_VALUE_THRESHOLD, True, False)
 
     region_summary = df.groupby("region")["total_amount"].sum().round(2)
-    print("Total sales by region:")
+    print("sales by region:")
     print(region_summary)
 
     df = df.sort_values("order_date").reset_index(drop=True)
-
-    print(f"Transformed dataset has {len(df)} rows after removing duplicates")
+    print(f"{len(df)} rows after cleanup")
     return df
 
 
 def load(df):
-    """Write the cleaned data to a CSV file and a SQLite database."""
     os.makedirs(OUTPUT_DIR, exist_ok=True)
 
     df.to_csv(OUTPUT_CSV_PATH, index=False)
-    print(f"Wrote cleaned data to {OUTPUT_CSV_PATH}")
+    print(f"wrote {OUTPUT_CSV_PATH}")
 
     conn = sqlite3.connect(OUTPUT_DB_PATH)
     try:
         df.to_sql("sales", conn, if_exists="replace", index=False)
-        print(f"Loaded data into {OUTPUT_DB_PATH} (table: sales)")
+        print(f"loaded into {OUTPUT_DB_PATH} (table: sales)")
     finally:
         conn.close()
 
@@ -74,7 +63,7 @@ def main():
     raw_df = extract(RAW_DATA_PATH)
     clean_df = transform(raw_df)
     load(clean_df)
-    print("ETL pipeline completed successfully.")
+    print("done.")
 
 
 if __name__ == "__main__":
